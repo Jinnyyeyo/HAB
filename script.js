@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const monthExpenseSpan = document.getElementById("month-expense");
   const monthTotalSpan = document.getElementById("month-total");
 
-  let expenses = [];
+  let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
   let currentUser = "";
   let isEditing = false;
   let editId = null;
@@ -25,6 +25,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const currentYear = now.getFullYear();
   const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
   monthFilter.value = `${currentYear}-${currentMonth}`;
+
+  // 데이터 저장 함수
+  function saveExpenses() {
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+  }
 
   // 로그인 처리
   loginForm.addEventListener("submit", (e) => {
@@ -43,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
       loginView.style.display = "none";
       appView.style.display = "block";
       resetForm();
+      render(); // 로그인 시 저장된 데이터 화면에 표시
     }
   });
 
@@ -99,6 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
       expenses.push(expense);
     }
 
+    saveExpenses(); // 데이터 변경 시 저장
     render();
     resetForm();
   });
@@ -132,6 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.classList.contains("delete-btn")) {
       const id = parseInt(e.target.dataset.id, 10);
       expenses = expenses.filter((item) => item.id !== id);
+      saveExpenses(); // 삭제 시에도 저장
       render();
     }
 
